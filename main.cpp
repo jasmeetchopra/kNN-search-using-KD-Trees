@@ -70,6 +70,31 @@ private:
         return node;
     }
 
+    ///////////////////////////////////////////////////////////
+    // SEARCH
+    ///////////////////////////////////////////////////////////
+
+    bool search(Node* node,
+                const vector<ll>& point,
+                int depth) const {
+        if (!node)
+            return false;
+
+        if (node->point == point)
+            return true;
+
+        int axis = depth % dims;
+
+        if (point[axis] < node->point[axis])
+            return search(node->left,
+                          point,
+                          depth + 1);
+
+        return search(node->right,
+                      point,
+                      depth + 1);
+    }
+
 
 
 
