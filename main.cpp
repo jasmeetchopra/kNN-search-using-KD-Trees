@@ -321,8 +321,16 @@ public:
 ///////////////////////////////////////////////////////////
 
 int main() {
-    int d, n, k;
-    cin >> d >> n >> k;
+    freopen("input.txt", "r", stdin);
+
+    int d, k, n;
+    cin >> d;
+    cin >> k;
+    cin >> n;
+
+    vector<ll> query(d);
+    for (int i = 0; i < d; i++)
+        cin >> query[i];
 
     vector<vector<ll>> points(
         n,
@@ -336,29 +344,17 @@ int main() {
 
     KDTree tree(points, d);
 
-    vector<ll> query(d);
-
-    for (int i = 0; i < d; i++) {
-        cin >> query[i];
-    }
-
-    auto nn =
-        tree.nearestNeighbour(query);
+    auto nn = tree.nearestNeighbour(query);
 
     cout << "Nearest Point : ";
-
     for (ll x : nn)
         cout << x << " ";
-
-    cout << "\n";
+    cout << "\n\n";
 
     auto knn =
-        tree.kNearestNeighbours(
-            query,
-            k);
+        tree.kNearestNeighbours(query, k);
 
-    cout << "\n"
-         << k
+    cout << k
          << " Nearest Points\n";
 
     for (auto& p : knn) {
