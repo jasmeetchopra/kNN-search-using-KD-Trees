@@ -96,6 +96,223 @@ private:
     }
 
 
+    ///////////////////////////////////////////////////////////
+    // NEAREST NEIGHBOUR
+    ///////////////////////////////////////////////////////////
+
+    void nearest(Node* node,
+                 const vector<ll>& target,
+                 int depth,
+                 Node*& best,
+                 ll& bestDist) const {
+        if (!node)
+            return;
+
+        ll currDist =
+            distanceSquared(node->point,
+                            target);
+
+        if (currDist < bestDist) {
+            bestDist = currDist;
+            best = node;
+        }
+
+        int axis = depth % dims;
+
+        Node* first;
+        Node* second;
+
+        if (target[axis] < node->point[axis]) {
+            first = node->left;
+            second = node->right;
+        }
+        else {
+            first = node->right;
+            second = node->left;
+        }
+
+        nearest(first,
+                target,
+                depth + 1,
+                best,
+                bestDist);
+
+        ll diff =
+            target[axis] -
+            node->point[axis];
+
+        if (diff * diff < bestDist) {
+            nearest(second,
+                    target,
+                    depth + 1,
+                    best,
+                    bestDist);
+        }
+    }
+
+    ///////////////////////////////////////////////////////////
+    // K NEAREST NEIGHBOURS
+    ///////////////////////////////////////////////////////////
+
+    void kNearest(
+        Node* node,
+        const vector<ll>& target,
+        int depth,
+        int k,
+        priority_queue<
+            pair<ll, vector<ll>>
+        >& pq) const {
+
+        if (!node)
+            return;
+
+        ll currDist =
+            distanceSquared(node->point,
+                            target);
+
+        if ((int)pq.size() < k) {
+            pq.push(
+                {currDist,
+                 node->point});
+        }
+        else if (currDist <
+                 pq.top().first) {
+            pq.pop();
+            pq.push(
+                {currDist,
+                 node->point});
+        }
+
+        int axis = depth % dims;
+
+        Node* first;
+        Node* second;
+
+        if (target[axis] < node->point[axis]) {
+            first = node->left;
+            second = node->right;
+        }
+        else {
+            first = node->right;
+            second = node->left;
+        }
+
+        kNearest(first,
+                 target,
+                 depth + 1,
+                 k,
+                 pq);
+
+        ll diff =
+            target[axis] -
+            node->point[axis];
+
+        ll worst =
+            pq.empty()
+                ? LLONG_MAX
+                : pq.top().first;
+
+        if ((int)pq.size() < k ||
+            diff * diff < worst) {
+            kNearest(second,
+                     target,
+                     depth + 1,
+                     k,
+                     pq);
+        }
+    }
+
+    ///////////////////////////////////////////////////////////
+    // DELETE TREE
+    ///////////////////////////////////////////////////////////
+
+    void destroy(Node* node) {
+        if (!node)
+            return;
+
+        destroy(node->left);
+        destroy(node->right);
+        delete node;
+    }
+
+public:
+    KDTree(vector<vector<ll>> points,
+           int dimensions)
+        : root(nullptr),
+          dims(dimensions) {
+
+        if (!points.empty()) {
+            root =
+                build(points,
+                      0,
+                      (int)points.size() - 1,
+                      0);
+        }
+    }
+
+    ~KDTree() {
+        destroy(root);
+    }
+
+    ///////////////////////////////////////////////////////////
+    // PUBLIC APIs
+    ///////////////////////////////////////////////////////////
+
+    bool search(
+        const vector<ll>& point) const {
+        return search(root,
+                      point,
+                      0);
+    }
+
+    vector<ll> nearestNeighbour(
+        const vector<ll>& target) const {
+
+        if (!root)
+            return {};
+
+        Node* best = nullptr;
+        ll bestDist = LLONG_MAX;
+
+        nearest(root,
+                target,
+                0,
+                best,
+                bestDist);
+
+        return best->point;
+    }
+
+    vector<vector<ll>>
+    kNearestNeighbours(
+        const vector<ll>& target,
+        int k) const {
+
+        priority_queue<
+            pair<ll, vector<ll>>
+        > pq;
+
+        kNearest(root,
+                 target,
+                 0,
+                 k,
+                 pq);
+
+        vector<vector<ll>> ans;
+
+        while (!pq.empty()) {
+            ans.push_back(
+                pq.top().second);
+            pq.pop();
+        }
+
+        reverse(ans.begin(),
+                ans.end());
+
+        return ans;
+    }
+
+
 
 
 };
